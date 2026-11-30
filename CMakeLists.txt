@@ -37,14 +37,15 @@ target_compile_options(
 	"--sysroot=$ENV{EMSDK}/upstream/emscripten/cache/sysroot"
 
 	"-sUSE_SDL=3"
-	"-sMAX_WEBGL_VERSION=2"
-    "-sMIN_WEBGL_VERSION=2"
 )
 
 target_link_options(
 	${WGK_CONFIG_PROJECT_NAME} PRIVATE
 
 	"-sUSE_SDL=3"
+	"-sMAX_WEBGL_VERSION=2"
+    "-sMIN_WEBGL_VERSION=2"
+
 	"-sALLOW_MEMORY_GROWTH=1"
 	"-sEXIT_RUNTIME=1"
 )

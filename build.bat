@@ -1,6 +1,6 @@
 @echo off
 
-python build.py
+python -m scripts.wgk.build
 
 pause
 cls
