@@ -22,19 +22,20 @@ See LICENSE.md for terms.
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <style>
         html, body {
+            width: 100%;
             height: 100%;
             margin: 0;
             padding: 0;
-        }
-        body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            background: #111;
+            overflow: hidden;
+            background-color: #111;
         }
         canvas {
             display: block;
+            width: 100vw;
+            height: 100vh;
+            outline: none;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
         }
     </style>
 </head>
@@ -42,12 +43,23 @@ See LICENSE.md for terms.
 <body>
     <canvas id="canvas" oncontextmenu="event.preventDefault()"></canvas>
     <script type='text/javascript'>
+        window.addEventListener('keydown', function(e) {
+            if (((e.ctrlKey || e.metaKey) && e.shiftKey && ['I', 'J', 'C', 'K'].includes(e.key.toUpperCase()))) {
+                e.stopImmediatePropagation();
+            }
+        }, true);
+        var canvasElement = document.getElementById('canvas');
         var Module = {
-            canvas: (function() { return document.getElementById('canvas'); })()
+            canvas: canvasElement,
+            onRuntimeInitialized: function() {
+                canvasElement.focus();
+            }
         };
-    </script> 
-    <script src="$project_name.js"></script>
-    
+        canvasElement.addEventListener('click', function() {
+            canvasElement.focus();
+        });
+    </script>
+    <script async type="text/javascript" src="$project_name.js"></script>
 </body>
 
 </html>

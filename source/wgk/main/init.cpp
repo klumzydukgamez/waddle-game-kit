@@ -6,23 +6,24 @@
 #include "wgk/state.h"
 
 #include <SDL3/SDL_init.h>
+#include <SDL3/SDL_hints.h>
 
 #include <new>
 
 namespace wgk::main {
 
 bool init() {
-	if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_EVENTS)) {
-		log::error("Failed to init SDL: %s.", SDL_GetError());
-		return false;
-	}
-
 	void* memory = SDL_malloc(sizeof(state));
 	if (!memory) {
 		log::error("Failed to allocate state memory: %s.", SDL_GetError());
 		return false;
 	}
 	g_state.set_ptr(new (memory) state());
+
+	if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_EVENTS)) {
+		log::error("Failed to init SDL: %s.", SDL_GetError());
+		return false;
+	}
 
 	if (!SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3)) {
 		log::error("Failed to set gl major version: %s.", SDL_GetError());
@@ -41,7 +42,11 @@ bool init() {
 		return false;
 	}
 
-	g_state->window = SDL_CreateWindow(WGK_PROJECT_NAME, 640, 360, SDL_WINDOW_OPENGL);
+	g_state->window = SDL_CreateWindow(
+		WGK_PROJECT_NAME,
+		640, 360,
+		SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY
+	);
 	if (!g_state->window) {
 		log::error("Failed to create SDL window: %s.", SDL_GetError());
 		return false;
