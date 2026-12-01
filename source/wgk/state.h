@@ -4,6 +4,8 @@
 #if !defined WGK_STATE_H
 #define WGK_STATE_H
 
+#include "wgk/generated/assets.h"
+
 #include <SDL3/SDL_video.h>
 
 #include <GLES3/gl3.h>
@@ -14,7 +16,7 @@ struct state {
 	SDL_Window* window = nullptr;
 	SDL_GLContext glContext = nullptr;
 
-	GLuint programs;
+	GLuint programs[WGK_SHADER_ASSET_COUNT] = {};
 };
 
 class state_proxy {

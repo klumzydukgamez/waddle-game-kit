@@ -9,32 +9,44 @@
 #include <cstddef>
 #include <cstdint>
 
+#define WGK_SHADER_ASSET_COUNT static_cast<std::size_t>(wgk::asset::shader::count)
+#define WGK_TEXTURE_ASSET_COUNT static_cast<std::size_t>(wgk::asset::texture::count)
+
 namespace wgk::asset {
 
 enum class shader {
-	wgk_skibidi,
-	wgk_test,
-	count
+	wgk_test = 0,
+	count = 1
 };
 
 enum class texture {
-	wgk_hello,
-	wgk_unknown,
-	count
+	wgk_unknown = 0,
+	count = 1
 };
 
 namespace raw {
 
-extern const char* const wgk_test_frag;
 extern const char* const wgk_test_vert;
-
-extern const std::uint8_t* const wgk_hello_png;
-extern const std::size_t wgk_hello_png_size;
+extern const char* const wgk_test_frag;
 
 extern const std::uint8_t* const wgk_unknown_png;
 extern const std::size_t wgk_unknown_png_size;
 
 } /* namespace raw */
+
+namespace payload {
+
+extern struct {
+	const char* const* vert = nullptr;
+	const char* const* frag = nullptr;
+} shaders[WGK_SHADER_ASSET_COUNT];
+
+extern struct {
+	const std::uint8_t* const* data = nullptr;
+	const std::size_t* const size = nullptr;
+} textures[WGK_TEXTURE_ASSET_COUNT];
+
+} /* namespace payload */
 
 } /* namespace wgk::asset */
 

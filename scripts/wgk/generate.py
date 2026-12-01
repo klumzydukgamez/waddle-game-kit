@@ -96,16 +96,19 @@ def generate(configOverride: toml_contents_t | None = None) -> int:
 #include <cstddef>
 #include <cstdint>
 
+#define WGK_SHADER_ASSET_COUNT static_cast<std::size_t>(wgk::asset::shader::count)
+#define WGK_TEXTURE_ASSET_COUNT static_cast<std::size_t>(wgk::asset::texture::count)
+
 namespace wgk::asset {
 
 enum class shader {
 $shaderAssetsHeader
-    count
+\tcount = $shaderAssetsCount
 };
 
 enum class texture {
 $textureAssetsHeader
-    count
+\tcount = $textureAssetsCount
 };
 
 namespace raw {
@@ -113,6 +116,12 @@ namespace raw {
 $rawAssetsHeader
 
 } /* namespace raw */
+
+namespace payload {
+
+$assetPayloadsHeader
+
+} /* namespace payload */
 
 } /* namespace wgk::asset */
 
@@ -127,40 +136,80 @@ $rawAssetsHeader
 
 $staticRawAssetsSource
 
-namespace wgk::asset::raw {
+namespace wgk::asset {
+
+namespace raw {
 
 $rawAssetsSource
 
-} /* namespace wgk::asset::raw */
+} /* namespace raw */
+
+namespace payload {
+
+$assetPayloadsSource
+
+} /* namespace payload */
+
+} /* namespace wgk::asset */
 """
 
     shaderAssetsHeader: str = ""
+    shaderAssetsCount: str = f"{len(shaderAssets)}"
     textureAssetsHeader: str = ""
+    textureAssetsCount: str = f"{len(textureAssets)}"
     rawAssetsHeader: str = ""
+    assetPayloadsHeader: str = ""
+
     staticRawAssetsSource: str = ""
     rawAssetsSource: str = ""
+    assetPayloadsSource: str = ""
 
-    for shader in shaderAssets:
-        shaderAssetsHeader += f"\t{shader.name},"
+    assetPayloadsHeader += """extern struct {
+\tconst char* const* vert = nullptr;
+\tconst char* const* frag = nullptr;
+} shaders[WGK_SHADER_ASSET_COUNT];\n\n"""
+    assetPayloadsSource += "decltype(shaders) shaders = {\n"
+    for i, shader in enumerate(shaderAssets):
+        shaderAssetsHeader += f"\t{shader.name} = {i},"
+        assetPayloadsSource += f"\t[static_cast<std::size_t>(shader::{shader.name})] = "
+        assetPayloadsSource += "{\n"
         if len(shader.files) > 2:
             log(color.RED, f"Too many shader files attached to shader asset \"{shader.name}\": expected 2 got {len(shader.files)}")
             continue
         if len(shader.files) < 2:
             log(color.RED, f"Too little shader files attached to shader asset \"{shader.name}\": expected 2 got {len(shader.files)}")
             continue
-        for file in shader.files:
+        shader.files = sorted(shader.files, key=lambda f: (not f.endswith(".vert"), f))
+        for j, file in enumerate(shader.files):
             rawAssetsHeader += f"extern const char* const {construct_asset_file_code_name(file)};\n"
             staticRawAssetsSource += f"static const char emb_{construct_asset_file_code_name(file)}[] = "
             staticRawAssetsSource += "{\n#embed \""
             staticRawAssetsSource += construct_asset_file_path(file)
             staticRawAssetsSource += "\" suffix(, 0)\n};\n"
             rawAssetsSource += f"const char* const {construct_asset_file_code_name(file)} = emb_{construct_asset_file_code_name(file)};\n"
+            assetPayloadsSource += f"&raw::{construct_asset_file_code_name(file)}"
+            if j == len(shader.files) - 1:
+                assetPayloadsSource += "\n"
+            else:
+                assetPayloadsSource += ",\n"
         rawAssetsHeader += "\n"
         staticRawAssetsSource += "\n"
         rawAssetsSource += "\n"
+        if i == len(shaderAssets) - 1:
+            assetPayloadsSource += "}\n"
+        else:
+            assetPayloadsSource += "},\n"
+    assetPayloadsSource += "};\n\n"
 
-    for texture in textureAssets:
-        textureAssetsHeader += f"\t{texture.name},"
+    assetPayloadsHeader += """extern struct {
+\tconst std::uint8_t* const* data = nullptr;
+\tconst std::size_t* const size = nullptr;
+} textures[WGK_TEXTURE_ASSET_COUNT];\n\n"""
+    assetPayloadsSource += "decltype(textures) textures = {\n"
+    for i, texture in enumerate(textureAssets):
+        textureAssetsHeader += f"\t{texture.name} = {i},"
+        assetPayloadsSource += f"\t[static_cast<std::size_t>(texture::{texture.name})] = "
+        assetPayloadsSource += "{\n"
         if len(texture.files) > 1:
             log(color.RED, f"Too many png files attached to texture asset \"{texture.name}\": expected 1 got {len(texture.files)}")
             continue
@@ -173,18 +222,29 @@ $rawAssetsSource
             staticRawAssetsSource += "\"\n};\n"
             rawAssetsSource += f"const std::uint8_t* const {construct_asset_file_code_name(file)} = emb_{construct_asset_file_code_name(file)};\n"
             rawAssetsSource += f"const std::size_t {construct_asset_file_code_name(file)}_size = sizeof(emb_{construct_asset_file_code_name(file)});\n"
+            assetPayloadsSource += f"&raw::{construct_asset_file_code_name(file)},\n"
+            assetPayloadsSource += f"&raw::{construct_asset_file_code_name(file)}_size\n"
         rawAssetsHeader += "\n"
         staticRawAssetsSource += "\n"
         rawAssetsSource += "\n"
+        if i == len(shaderAssets) - 1:
+            assetPayloadsSource += "}\n"
+        else:
+            assetPayloadsSource += "},\n"
+    assetPayloadsSource += "};\n"
 
     assetsHeader: str = string.Template(assetsHeaderTemplate).substitute(
         shaderAssetsHeader=shaderAssetsHeader,
+        shaderAssetsCount=shaderAssetsCount,
         textureAssetsHeader=textureAssetsHeader,
-        rawAssetsHeader=rawAssetsHeader
+        textureAssetsCount=textureAssetsCount,
+        rawAssetsHeader=rawAssetsHeader,
+        assetPayloadsHeader=assetPayloadsHeader
     )
     assetsSource: str = string.Template(assetsSourceTemplate).substitute(
         staticRawAssetsSource=staticRawAssetsSource,
-        rawAssetsSource=rawAssetsSource
+        rawAssetsSource=rawAssetsSource,
+        assetPayloadsSource=assetPayloadsSource
     )
 
     write_str(path.GENERATED_ASSETS_HEADER, assetsHeader)

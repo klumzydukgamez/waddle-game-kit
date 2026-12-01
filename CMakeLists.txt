@@ -37,6 +37,7 @@ target_compile_options(
 	"--embed-dir=${WGK_ASSETS}"
 	"-Wno-c++26-extensions"
 	"-Wno-c23-extensions"
+	"-Wno-c99-designator"
 
 	"--target=wasm32-unknown-emscripten"
 	"--sysroot=$ENV{EMSDK}/upstream/emscripten/cache/sysroot"
