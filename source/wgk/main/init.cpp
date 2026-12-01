@@ -1,14 +1,15 @@
 /* Copyright (c) 2026 Klumzy Duk Gamez
  * See LICENSE.md for terms. */
 
-#include "wgk/main.h"
 #include "wgk/log.h"
 #include "wgk/state.h"
+#include "wgk/main.h"
 
 #include <SDL3/SDL_init.h>
-#include <SDL3/SDL_hints.h>
 
 #include <new>
+
+#include "wgk/generated/assets.h"
 
 namespace wgk::main {
 

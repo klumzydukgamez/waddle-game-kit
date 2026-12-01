@@ -1,8 +1,8 @@
 /* Copyright (c) 2026 Klumzy Duk Gamez
  * See LICENSE.md for terms. */
 
-#include "wgk/main.h"
 #include "wgk/log.h"
+#include "wgk/main.h"
 
 #define SDL_MAIN_USE_CALLBACKS 1
 #include <SDL3/SDL_main.h>

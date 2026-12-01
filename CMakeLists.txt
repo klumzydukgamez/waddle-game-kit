@@ -4,6 +4,7 @@ project(waddle-game-kit)
 set(WGK_CONFIG_PROJECT_NAME "NO_NAME_PROVIDED" CACHE STRING "")
 
 set(WGK_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/source")
+set(WGK_ASSETS "${CMAKE_CURRENT_SOURCE_DIR}/assets")
 
 set(CMAKE_CXX_STANDARD          23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -32,6 +33,10 @@ target_include_directories(
 
 target_compile_options(
 	${WGK_CONFIG_PROJECT_NAME} PRIVATE
+
+	"--embed-dir=${WGK_ASSETS}"
+	"-Wno-c++26-extensions"
+	"-Wno-c23-extensions"
 
 	"--target=wasm32-unknown-emscripten"
 	"--sysroot=$ENV{EMSDK}/upstream/emscripten/cache/sysroot"

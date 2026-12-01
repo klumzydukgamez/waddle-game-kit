@@ -6,11 +6,15 @@
 
 #include <SDL3/SDL_video.h>
 
+#include <GLES3/gl3.h>
+
 namespace wgk {
 
 struct state {
 	SDL_Window* window = nullptr;
 	SDL_GLContext glContext = nullptr;
+
+	GLuint programs;
 };
 
 class state_proxy {

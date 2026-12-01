@@ -3,33 +3,41 @@
 
 import os
 import subprocess
-import colorama
+
+from .log import *
 
 type command_t = list[str]
 
-def print_command(command: command_t) -> None:
-    for i in command:
-        print(colorama.Fore.MAGENTA + f"{i} ", end="")
-    print("")
+def log_command(command: command_t) -> None:
+    for i, v in enumerate(command):
+        if i == len(command) - 1:
+            log_continued(color.MAGENTA, f"{v}", end="")
+        else:
+            log_continued(color.MAGENTA, f"{v} ", end="")
+    log_continued(color.DEFAULT, "", end="")
 
-def run_command(command: command_t, cwd: str = os.getcwd()) -> bool:
+def run_command(command: command_t, cwd: str = os.getcwd()) -> int:
     try:
         result = subprocess.run(
             command, shell=True, cwd=cwd, capture_output=True, text=True
         )
-        print(colorama.Fore.CYAN + "[WGK] stdout for command: ", end="")
-        print_command(command)
-        print(result.stdout)
-        print(colorama.Fore.CYAN + "[WGK] stderr for command: ", end="")
-        print_command(command)
-        print(colorama.Fore.YELLOW + result.stderr)
-        if result.returncode:
-            return False
-        else:
-            return True
-    except Exception:
-        print(colorama.Fore.RED + "[WGK] Failed to run command: ", end="")
-        print_command(command)
-        return False
+        log(color.CYAN, "stdout for command \"", end="")
+        log_command(command)
+        log_continued(color.CYAN, "\": ")
+        log_continued(color.WHITE, result.stdout)
+        log(color.CYAN, "stderr for command \"", end="")
+        log_command(command)
+        log_continued(color.CYAN, "\": ")
+        log_continued(color.YELLOW, result.stderr)
+        return result.returncode
+    except Exception as e:
+        log(color.RED, "Failed to run command \"", end="")
+        log_command(command)
+        log_continued(color.RED, f"\": {e}")
+        return 1
 
-__all__ = ["command_t", "print_command", "run_command"]
+__all__ = [
+    "command_t",
+    "log_command",
+    "run_command"
+]

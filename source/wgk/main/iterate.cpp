@@ -1,11 +1,9 @@
 /* Copyright (c) 2026 Klumzy Duk Gamez
  * See LICENSE.md for terms. */
 
-#include "wgk/main.h"
 #include "wgk/log.h"
 #include "wgk/state.h"
-
-#include <GLES3/gl3.h>
+#include "wgk/main.h"
 
 namespace wgk::main {
 
