@@ -16,6 +16,10 @@ void quit() {
 		return;
 	}
 
+	for (int i = 0; i < WGK_MATERIAL_ASSET_COUNT; i++) {
+		g_state->materials[i].m_destroy();
+	}
+
 	if (g_state->glContext) {
 		SDL_GL_DestroyContext(g_state->glContext);
 		g_state->glContext = nullptr;

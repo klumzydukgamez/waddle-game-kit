@@ -59,6 +59,13 @@ bool init() {
 		return false;
 	}
 
+	for (int i = 0; i < WGK_MATERIAL_ASSET_COUNT; i++) {
+		if (g_state->materials[i].m_create(asset::payload::g_materials[i]))
+			log::info("Created material: %d.", i);
+		else
+			log::error("Failed to create material: %d.", i);
+	}
+
 	return true;
 }
 

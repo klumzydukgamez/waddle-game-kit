@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Klumzy Duk Gamez
+# See LICENSE.md for terms.
+
 cmake_minimum_required(VERSION 3.25)
 project(waddle-game-kit)
 

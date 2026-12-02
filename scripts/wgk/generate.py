@@ -96,17 +96,24 @@ def generate(configOverride: toml_contents_t | None = None) -> int:
 #include <cstddef>
 #include <cstdint>
 
+#define WGK_ASSET_TO_INDEX(asset) static_cast<std::size_t>(asset)
+
 #define WGK_MATERIAL_ASSET_COUNT static_cast<std::size_t>(wgk::asset::material::count)
 #define WGK_TEXTURE_ASSET_COUNT static_cast<std::size_t>(wgk::asset::texture::count)
+
+#define WGK_VALID_MATERIAL_ASSET(material) (WGK_ASSET_TO_INDEX(material) > WGK_ASSET_TO_INDEX(wgk::asset::material::unknown) && WGK_ASSET_TO_INDEX(material) < WGK_MATERIAL_ASSET_COUNT)
+#define WGK_VALID_TEXTURE_ASSET(texture) (WGK_ASSET_TO_INDEX(texture) > WGK_ASSET_TO_INDEX(wgk::asset::texture::unknown) && WGK_ASSET_TO_INDEX(texture) < WGK_TEXTURE_ASSET_COUNT)
 
 namespace wgk::asset {
 
 enum class material {
+\tunknown = -1,
 $materialAssetsHeader
 \tcount = $materialAssetsCount
 };
 
 enum class texture {
+\tunknown = -1,
 $textureAssetsHeader
 \tcount = $textureAssetsCount
 };
@@ -164,14 +171,15 @@ $assetPayloadsSource
     rawAssetsSource: str = ""
     assetPayloadsSource: str = ""
 
-    assetPayloadsHeader += """extern struct {
+    assetPayloadsHeader += """struct material {
 \tconst char* const* vert = nullptr;
 \tconst char* const* frag = nullptr;
-} materials[WGK_MATERIAL_ASSET_COUNT];\n\n"""
-    assetPayloadsSource += "decltype(materials) materials = {\n"
+};
+extern material g_materials[WGK_MATERIAL_ASSET_COUNT];\n\n"""
+    assetPayloadsSource += "material g_materials[WGK_MATERIAL_ASSET_COUNT] = {\n"
     for i, material in enumerate(materialAssets):
         materialAssetsHeader += f"\t{material.name} = {i},"
-        assetPayloadsSource += f"\t[static_cast<std::size_t>(material::{material.name})] = "
+        assetPayloadsSource += f"\t[WGK_ASSET_TO_INDEX(asset::material::{material.name})] = "
         assetPayloadsSource += "{\n"
         if len(material.files) > 2:
             log(color.RED, f"Too many material files attached to material asset \"{material.name}\": expected 2 got {len(material.files)}")
@@ -181,13 +189,13 @@ $assetPayloadsSource
             continue
         material.files = sorted(material.files, key=lambda f: (not f.endswith(".vert"), f))
         for j, file in enumerate(material.files):
-            rawAssetsHeader += f"extern const char* const {construct_asset_file_code_name(file)};\n"
+            rawAssetsHeader += f"extern const char* const g_{construct_asset_file_code_name(file)};\n"
             staticRawAssetsSource += f"static const char emb_{construct_asset_file_code_name(file)}[] = "
             staticRawAssetsSource += "{\n#embed \""
             staticRawAssetsSource += construct_asset_file_path(file)
             staticRawAssetsSource += "\" suffix(, 0)\n};\n"
-            rawAssetsSource += f"const char* const {construct_asset_file_code_name(file)} = emb_{construct_asset_file_code_name(file)};\n"
-            assetPayloadsSource += f"&raw::{construct_asset_file_code_name(file)}"
+            rawAssetsSource += f"const char* const g_{construct_asset_file_code_name(file)} = emb_{construct_asset_file_code_name(file)};\n"
+            assetPayloadsSource += f"\t\t&raw::g_{construct_asset_file_code_name(file)}"
             if j == len(material.files) - 1:
                 assetPayloadsSource += "\n"
             else:
@@ -195,35 +203,37 @@ $assetPayloadsSource
         rawAssetsHeader += "\n"
         staticRawAssetsSource += "\n"
         rawAssetsSource += "\n"
+        assetPayloadsSource += ""
         if i == len(materialAssets) - 1:
             assetPayloadsSource += "}\n"
         else:
             assetPayloadsSource += "},\n"
     assetPayloadsSource += "};\n\n"
 
-    assetPayloadsHeader += """extern struct {
+    assetPayloadsHeader += """struct texture {
 \tconst std::uint8_t* const* data = nullptr;
 \tconst std::size_t* const size = nullptr;
-} textures[WGK_TEXTURE_ASSET_COUNT];\n\n"""
-    assetPayloadsSource += "decltype(textures) textures = {\n"
+};
+extern texture g_textures[WGK_TEXTURE_ASSET_COUNT];\n\n"""
+    assetPayloadsSource += "texture g_textures[WGK_TEXTURE_ASSET_COUNT] = {\n"
     for i, texture in enumerate(textureAssets):
         textureAssetsHeader += f"\t{texture.name} = {i},"
-        assetPayloadsSource += f"\t[static_cast<std::size_t>(texture::{texture.name})] = "
+        assetPayloadsSource += f"\t[WGK_ASSET_TO_INDEX(asset::texture::{texture.name})] = "
         assetPayloadsSource += "{\n"
         if len(texture.files) > 1:
             log(color.RED, f"Too many png files attached to texture asset \"{texture.name}\": expected 1 got {len(texture.files)}")
             continue
         for file in texture.files:
-            rawAssetsHeader += f"extern const std::uint8_t* const {construct_asset_file_code_name(file)};\n"
-            rawAssetsHeader += f"extern const std::size_t {construct_asset_file_code_name(file)}_size;\n"
+            rawAssetsHeader += f"extern const std::uint8_t* const g_{construct_asset_file_code_name(file)};\n"
+            rawAssetsHeader += f"extern const std::size_t g_{construct_asset_file_code_name(file)}_size;\n"
             staticRawAssetsSource += f"static const std::uint8_t emb_{construct_asset_file_code_name(file)}[] = "
             staticRawAssetsSource += "{\n#embed \""
             staticRawAssetsSource += construct_asset_file_path(file)
             staticRawAssetsSource += "\"\n};\n"
-            rawAssetsSource += f"const std::uint8_t* const {construct_asset_file_code_name(file)} = emb_{construct_asset_file_code_name(file)};\n"
-            rawAssetsSource += f"const std::size_t {construct_asset_file_code_name(file)}_size = sizeof(emb_{construct_asset_file_code_name(file)});\n"
-            assetPayloadsSource += f"&raw::{construct_asset_file_code_name(file)},\n"
-            assetPayloadsSource += f"&raw::{construct_asset_file_code_name(file)}_size\n"
+            rawAssetsSource += f"const std::uint8_t* const g_{construct_asset_file_code_name(file)} = emb_{construct_asset_file_code_name(file)};\n"
+            rawAssetsSource += f"const std::size_t g_{construct_asset_file_code_name(file)}_size = sizeof(emb_{construct_asset_file_code_name(file)});\n"
+            assetPayloadsSource += f"\t\t&raw::g_{construct_asset_file_code_name(file)},\n"
+            assetPayloadsSource += f"\t\t&raw::g_{construct_asset_file_code_name(file)}_size\n"
         rawAssetsHeader += "\n"
         staticRawAssetsSource += "\n"
         rawAssetsSource += "\n"

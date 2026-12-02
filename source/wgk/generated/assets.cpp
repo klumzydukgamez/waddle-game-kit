@@ -20,27 +20,27 @@ namespace wgk::asset {
 
 namespace raw {
 
-const char* const wgk_test_vert = emb_wgk_test_vert;
-const char* const wgk_test_frag = emb_wgk_test_frag;
+const char* const g_wgk_test_vert = emb_wgk_test_vert;
+const char* const g_wgk_test_frag = emb_wgk_test_frag;
 
-const std::uint8_t* const wgk_unknown_png = emb_wgk_unknown_png;
-const std::size_t wgk_unknown_png_size = sizeof(emb_wgk_unknown_png);
+const std::uint8_t* const g_wgk_unknown_png = emb_wgk_unknown_png;
+const std::size_t g_wgk_unknown_png_size = sizeof(emb_wgk_unknown_png);
 
 } /* namespace raw */
 
 namespace payload {
 
-decltype(materials) materials = {
-	[static_cast<std::size_t>(material::wgk_test)] = {
-		&raw::wgk_test_vert,
-		&raw::wgk_test_frag
+material g_materials[WGK_MATERIAL_ASSET_COUNT] = {
+	[WGK_ASSET_TO_INDEX(asset::material::wgk_test)] = {
+		&raw::g_wgk_test_vert,
+		&raw::g_wgk_test_frag
 	}
 };
 
-decltype(textures) textures = {
-	[static_cast<std::size_t>(texture::wgk_unknown)] = {
-		&raw::wgk_unknown_png,
-		&raw::wgk_unknown_png_size
+texture g_textures[WGK_TEXTURE_ASSET_COUNT] = {
+	[WGK_ASSET_TO_INDEX(asset::texture::wgk_unknown)] = {
+		&raw::g_wgk_unknown_png,
+		&raw::g_wgk_unknown_png_size
 	}
 };
 

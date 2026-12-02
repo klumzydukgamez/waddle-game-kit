@@ -1,0 +1,5 @@
+# Copyright (c) 2026 Klumzy Duk Gamez
+# See LICENSE.md for terms.
+
+doc = "This is a test triangle shader."
+critical = true
