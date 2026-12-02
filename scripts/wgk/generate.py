@@ -14,7 +14,7 @@ from .path import *
 
 class asset_types:
     UNKNOWN: int = -1
-    SHADER: int = 0
+    MATERIAL: int = 0
     TEXTURE: int = 1
 
 @dataclasses.dataclass
@@ -63,8 +63,8 @@ def generate(configOverride: toml_contents_t | None = None) -> int:
                 assetMap[name] = asset_t(name=name)
             assetMap[name].files.append(_path)
             extensionMap: dict[str, int] = {
-                    ".vert": asset_types.SHADER,
-                    ".frag": asset_types.SHADER,
+                    ".vert": asset_types.MATERIAL,
+                    ".frag": asset_types.MATERIAL,
                     ".png": asset_types.TEXTURE
             }
             if extension in extensionMap:
@@ -72,12 +72,12 @@ def generate(configOverride: toml_contents_t | None = None) -> int:
             else:
                 assetMap[name].type = asset_types.UNKNOWN
     
-    shaderAssets: list[asset_t] = []
+    materialAssets: list[asset_t] = []
     textureAssets: list[asset_t] = []
     for value in assetMap.values():
         match value.type:
-            case asset_types.SHADER:
-                shaderAssets.append(value)
+            case asset_types.MATERIAL:
+                materialAssets.append(value)
             case asset_types.TEXTURE:
                 textureAssets.append(value)
             case _:
@@ -96,14 +96,14 @@ def generate(configOverride: toml_contents_t | None = None) -> int:
 #include <cstddef>
 #include <cstdint>
 
-#define WGK_SHADER_ASSET_COUNT static_cast<std::size_t>(wgk::asset::shader::count)
+#define WGK_MATERIAL_ASSET_COUNT static_cast<std::size_t>(wgk::asset::material::count)
 #define WGK_TEXTURE_ASSET_COUNT static_cast<std::size_t>(wgk::asset::texture::count)
 
 namespace wgk::asset {
 
-enum class shader {
-$shaderAssetsHeader
-\tcount = $shaderAssetsCount
+enum class material {
+$materialAssetsHeader
+\tcount = $materialAssetsCount
 };
 
 enum class texture {
@@ -153,8 +153,8 @@ $assetPayloadsSource
 } /* namespace wgk::asset */
 """
 
-    shaderAssetsHeader: str = ""
-    shaderAssetsCount: str = f"{len(shaderAssets)}"
+    materialAssetsHeader: str = ""
+    materialAssetsCount: str = f"{len(materialAssets)}"
     textureAssetsHeader: str = ""
     textureAssetsCount: str = f"{len(textureAssets)}"
     rawAssetsHeader: str = ""
@@ -167,20 +167,20 @@ $assetPayloadsSource
     assetPayloadsHeader += """extern struct {
 \tconst char* const* vert = nullptr;
 \tconst char* const* frag = nullptr;
-} shaders[WGK_SHADER_ASSET_COUNT];\n\n"""
-    assetPayloadsSource += "decltype(shaders) shaders = {\n"
-    for i, shader in enumerate(shaderAssets):
-        shaderAssetsHeader += f"\t{shader.name} = {i},"
-        assetPayloadsSource += f"\t[static_cast<std::size_t>(shader::{shader.name})] = "
+} materials[WGK_MATERIAL_ASSET_COUNT];\n\n"""
+    assetPayloadsSource += "decltype(materials) materials = {\n"
+    for i, material in enumerate(materialAssets):
+        materialAssetsHeader += f"\t{material.name} = {i},"
+        assetPayloadsSource += f"\t[static_cast<std::size_t>(material::{material.name})] = "
         assetPayloadsSource += "{\n"
-        if len(shader.files) > 2:
-            log(color.RED, f"Too many shader files attached to shader asset \"{shader.name}\": expected 2 got {len(shader.files)}")
+        if len(material.files) > 2:
+            log(color.RED, f"Too many material files attached to material asset \"{material.name}\": expected 2 got {len(material.files)}")
             continue
-        if len(shader.files) < 2:
-            log(color.RED, f"Too little shader files attached to shader asset \"{shader.name}\": expected 2 got {len(shader.files)}")
+        if len(material.files) < 2:
+            log(color.RED, f"Too little material files attached to material asset \"{material.name}\": expected 2 got {len(material.files)}")
             continue
-        shader.files = sorted(shader.files, key=lambda f: (not f.endswith(".vert"), f))
-        for j, file in enumerate(shader.files):
+        material.files = sorted(material.files, key=lambda f: (not f.endswith(".vert"), f))
+        for j, file in enumerate(material.files):
             rawAssetsHeader += f"extern const char* const {construct_asset_file_code_name(file)};\n"
             staticRawAssetsSource += f"static const char emb_{construct_asset_file_code_name(file)}[] = "
             staticRawAssetsSource += "{\n#embed \""
@@ -188,14 +188,14 @@ $assetPayloadsSource
             staticRawAssetsSource += "\" suffix(, 0)\n};\n"
             rawAssetsSource += f"const char* const {construct_asset_file_code_name(file)} = emb_{construct_asset_file_code_name(file)};\n"
             assetPayloadsSource += f"&raw::{construct_asset_file_code_name(file)}"
-            if j == len(shader.files) - 1:
+            if j == len(material.files) - 1:
                 assetPayloadsSource += "\n"
             else:
                 assetPayloadsSource += ",\n"
         rawAssetsHeader += "\n"
         staticRawAssetsSource += "\n"
         rawAssetsSource += "\n"
-        if i == len(shaderAssets) - 1:
+        if i == len(materialAssets) - 1:
             assetPayloadsSource += "}\n"
         else:
             assetPayloadsSource += "},\n"
@@ -227,15 +227,15 @@ $assetPayloadsSource
         rawAssetsHeader += "\n"
         staticRawAssetsSource += "\n"
         rawAssetsSource += "\n"
-        if i == len(shaderAssets) - 1:
+        if i == len(materialAssets) - 1:
             assetPayloadsSource += "}\n"
         else:
             assetPayloadsSource += "},\n"
     assetPayloadsSource += "};\n"
 
     assetsHeader: str = string.Template(assetsHeaderTemplate).substitute(
-        shaderAssetsHeader=shaderAssetsHeader,
-        shaderAssetsCount=shaderAssetsCount,
+        materialAssetsHeader=materialAssetsHeader,
+        materialAssetsCount=materialAssetsCount,
         textureAssetsHeader=textureAssetsHeader,
         textureAssetsCount=textureAssetsCount,
         rawAssetsHeader=rawAssetsHeader,

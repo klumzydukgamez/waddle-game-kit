@@ -16,7 +16,7 @@ struct state {
 	SDL_Window* window = nullptr;
 	SDL_GLContext glContext = nullptr;
 
-	GLuint programs[WGK_SHADER_ASSET_COUNT] = {};
+	GLuint programs[WGK_MATERIAL_ASSET_COUNT] = {};
 };
 
 class state_proxy {

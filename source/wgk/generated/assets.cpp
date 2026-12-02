@@ -30,8 +30,8 @@ const std::size_t wgk_unknown_png_size = sizeof(emb_wgk_unknown_png);
 
 namespace payload {
 
-decltype(shaders) shaders = {
-	[static_cast<std::size_t>(shader::wgk_test)] = {
+decltype(materials) materials = {
+	[static_cast<std::size_t>(material::wgk_test)] = {
 		&raw::wgk_test_vert,
 		&raw::wgk_test_frag
 	}

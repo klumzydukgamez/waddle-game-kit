@@ -9,12 +9,12 @@
 #include <cstddef>
 #include <cstdint>
 
-#define WGK_SHADER_ASSET_COUNT static_cast<std::size_t>(wgk::asset::shader::count)
+#define WGK_MATERIAL_ASSET_COUNT static_cast<std::size_t>(wgk::asset::material::count)
 #define WGK_TEXTURE_ASSET_COUNT static_cast<std::size_t>(wgk::asset::texture::count)
 
 namespace wgk::asset {
 
-enum class shader {
+enum class material {
 	wgk_test = 0,
 	count = 1
 };
@@ -39,7 +39,7 @@ namespace payload {
 extern struct {
 	const char* const* vert = nullptr;
 	const char* const* frag = nullptr;
-} shaders[WGK_SHADER_ASSET_COUNT];
+} materials[WGK_MATERIAL_ASSET_COUNT];
 
 extern struct {
 	const std::uint8_t* const* data = nullptr;
