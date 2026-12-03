@@ -1,7 +1,7 @@
 /* Copyright (c) 2026 Klumzy Duk Gamez
  * See LICENSE.md for terms. */
 
-#include "wgk/object_handle.h"
+#include "wgk/object/object_handle.h"
 
 namespace wgk {
 

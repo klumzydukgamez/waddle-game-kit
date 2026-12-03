@@ -5,10 +5,22 @@
 #define WGK_OBJECT_H
 
 #include "wgk/name.h"
-#include "wgk/object_handle.h"
-#include "wgk/object_lifetime.h"
+#include "wgk/object/object_handle.h"
+#include "wgk/object/object_lifetime.h"
 
 #include <type_traits>
+
+#define WGK_OBJECT(name, parent, lifetime)                      \
+	static std::uint64_t get_static_type() {                    \
+		static const std::uint64_t type = wgk::hash_str(#name); \
+		return type;                                            \
+	}                                                           \
+	std::uint64_t get_type() const override {                   \
+		return get_static_type();                               \
+	}                                                           \
+	bool is_a(std::uint64_t type) const override {              \
+		return type == get_static_type() || parent::is_a(type); \
+	}
 
 namespace wgk {
 
@@ -56,7 +68,7 @@ const t* cast(const object* obj);
 } /* namespace wgk */
 
 #if !defined WGK_OBJECT_TPP
-#include "wgk/object.tpp"
+#include "wgk/object/object.tpp"
 #endif /* WGK_OBJECT_TPP */
 
 #endif /* WGK_OBJECT_H */

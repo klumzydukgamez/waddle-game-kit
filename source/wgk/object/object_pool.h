@@ -5,7 +5,7 @@
 #define WGK_OBJECT_POOL_H
 
 #include "wgk/arena.h"
-#include "wgk/object.h"
+#include "wgk/object/object.h"
 
 namespace wgk {
 
@@ -65,7 +65,7 @@ private:
 } /* namespace wgk */
 
 #if !defined WGK_OBJECT_POOL_TPP
-#include "wgk/object_pool.tpp"
+#include "wgk/object/object_pool.tpp"
 #endif /* WGK_OBJECT_POOL_TPP */
 
 #endif /* WGK_OBJECT_POOL_H */

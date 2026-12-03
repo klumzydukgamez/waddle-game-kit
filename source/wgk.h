@@ -8,10 +8,10 @@
 
 #include "wgk/name.h"
 
-#include "wgk/object_lifetime.h"
-#include "wgk/object_handle.h"
-#include "wgk/object.h"
-#include "wgk/object_pool.h"
+#include "wgk/object/object_lifetime.h"
+#include "wgk/object/object_handle.h"
+#include "wgk/object/object.h"
+#include "wgk/object/object_pool.h"
 
 #include "wgk/subsystem.h"
 

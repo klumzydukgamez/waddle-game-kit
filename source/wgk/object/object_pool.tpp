@@ -4,7 +4,7 @@
 #if !defined WGK_OBJECT_POOL_TPP
 #define WGK_OBJECT_POOL_TPP
 
-#include "wgk/object_pool.h"
+#include "wgk/object/object_pool.h"
 
 #include <cassert>
 #include <new>

@@ -4,7 +4,7 @@
 #if !defined WGK_OBJECT_TPP
 #define WGK_OBJECT_TPP
 
-#include "wgk/object.h"
+#include "wgk/object/object.h"
 
 namespace wgk {
 
