@@ -30,4 +30,8 @@ object_handle object::get_handle() const {
 	return m_handle;
 }
 
+object_lifetime object::get_lifetime() const {
+	return m_lifetime;
+}
+
 } /* namespace wgk */

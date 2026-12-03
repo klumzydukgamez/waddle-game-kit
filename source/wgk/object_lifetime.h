@@ -7,11 +7,11 @@
 namespace wgk {
 
 enum class object_lifetime {
-	frame_transient = 0,
-	multi_frame_transient,
-	level_transient,
-	instance_persistent,
-	disk_persistent,
+	frame = 0,
+	multi_frame,
+	level,
+	instance,
+	disk,
 	count
 };
 

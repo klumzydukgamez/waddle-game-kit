@@ -6,6 +6,7 @@
 
 #include "wgk/name.h"
 #include "wgk/object_handle.h"
+#include "wgk/object_lifetime.h"
 
 #include <type_traits>
 
@@ -32,6 +33,8 @@ public:
 
 	object_handle get_handle() const;
 
+	object_lifetime get_lifetime() const;
+
 	virtual void on_create() {}
 	virtual void on_destroy() {}
 
@@ -39,8 +42,9 @@ private:
 	template <std::uint32_t>
 	friend class object_pool;
 
-	object_handle m_handle;
 	name m_name;
+	object_handle m_handle;
+	object_lifetime m_lifetime;
 };
 
 template <typename t>

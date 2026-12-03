@@ -27,7 +27,8 @@ object_pool<tm_MAX_OBJECTS>::~object_pool() {
 template <std::uint32_t tm_MAX_OBJECTS>
 template <typename tm_t, typename... tm_args>
 object_handle object_pool<tm_MAX_OBJECTS>::create(const name& name, tm_args&&... args) {
-	return create<tm_t>(object_lifetime::level_transient, name, std::forward<tm_args>(args)...);
+	static_assert(std::is_base_of_v<object, tm_t>, "tm_t must inherit from object."); /* reword message */
+	return create<tm_t>(tm_t::s_DEFAULT_LIFETIME, name, std::forward<tm_args>(args)...);
 }
 
 template <std::uint32_t tm_MAX_OBJECTS>
@@ -68,6 +69,7 @@ object_handle object_pool<tm_MAX_OBJECTS>::create(object_lifetime lifetime, cons
 	slot.lifetime = lifetime;
 
 	instance->m_handle = object_handle(slotIndex, slot.generation);
+	instance->m_lifetime = lifetime;
 	instance->set_name(name);
 	m_activeCount++;
 

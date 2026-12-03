@@ -5,7 +5,6 @@
 #define WGK_OBJECT_POOL_H
 
 #include "wgk/arena.h"
-#include "wgk/object_lifetime.h"
 #include "wgk/object.h"
 
 namespace wgk {
@@ -50,7 +49,7 @@ private:
 		std::uint32_t generation = 1;
 		std::uint32_t next = s_INVALID_INDEX;
 		bool alive = false;
-		object_lifetime lifetime = object_lifetime::level_transient;
+		object_lifetime lifetime = object_lifetime::frame;
 	};
 
 	void f_push_slot_index(std::uint32_t index);
