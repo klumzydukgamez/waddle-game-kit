@@ -4,7 +4,7 @@
 cmake_minimum_required(VERSION 3.25)
 project(waddle-game-kit)
 
-set(WGK_CONFIG_PROJECT_NAME "NO_NAME_PROVIDED" CACHE STRING "")
+set(WGK_CONFIG_PROJECT_NAME "wgk" CACHE STRING "")
 
 set(WGK_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/source")
 set(WGK_ASSETS "${CMAKE_CURRENT_SOURCE_DIR}/assets")
@@ -45,11 +45,15 @@ target_compile_options(
 	"--target=wasm32-unknown-emscripten"
 	"--sysroot=$ENV{EMSDK}/upstream/emscripten/cache/sysroot"
 
+	"-fsanitize=null"
+
 	"-sUSE_SDL=3"
 )
 
 target_link_options(
 	${WGK_CONFIG_PROJECT_NAME} PRIVATE
+
+	"-fsanitize=null"
 
 	"-sUSE_SDL=3"
 	"-sMAX_WEBGL_VERSION=2"

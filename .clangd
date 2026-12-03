@@ -4,3 +4,9 @@ CompileFlags:
 
 Diagnostics:
   UnusedIncludes: None
+
+---
+If:
+  PathMatch: .*\.tpp
+CompileFlags:
+  Add: [-xc++-header, -Iinclude]

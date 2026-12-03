@@ -4,7 +4,15 @@
 #if !defined WGK_H
 #define WGK_H
 
-#include <wgk/log.h>
-#include <wgk/state.h>
+#include "wgk/arena.h"
+
+#include "wgk/name.h"
+
+#include "wgk/object_lifetime.h"
+#include "wgk/object_handle.h"
+#include "wgk/object.h"
+#include "wgk/object_pool.h"
+
+#include "wgk/subsystem.h"
 
 #endif /* WGK_H */

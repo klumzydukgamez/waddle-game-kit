@@ -2,7 +2,12 @@
 # See LICENSE.md for terms.
 
 [project]
-name = "PROJECT_NAME"
+name = "example"
+description = "This is an example description."
 
 [build]
 generator = "Ninja"
+
+[display]
+width = 640
+height = 360
